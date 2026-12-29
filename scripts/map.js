@@ -49,14 +49,19 @@ window.CityMap = (() => {
   ];
 
   const ROAD_OBSTACLES = [
-    { x: 245, y: 110, w: 34, h: 18 },
-    { x: 480, y: 300, w: 34, h: 18 },
-    { x: 600, y: 395, w: 18, h: 34 },
+    { x: 245, y: 110, w: 34, h: 18, minLevel: 1 },
+    { x: 480, y: 300, w: 34, h: 18, minLevel: 1 },
+    { x: 600, y: 395, w: 18, h: 34, minLevel: 1 },
+    // Level 3+ narrow road section & unexpected intersection obstacles
+    { x: 360, y: 205, w: 22, h: 36, minLevel: 2 },
+    { x: 715, y: 490, w: 36, h: 20, minLevel: 2 },
+    { x: 130, y: 395, w: 22, h: 36, minLevel: 2 },
   ];
 
   function checkObstacleCollision(ambulance, levelIndex) {
     if (levelIndex < 1) return null;
     for (const obs of ROAD_OBSTACLES) {
+      if (levelIndex < obs.minLevel) continue;
       if (
         Math.abs(ambulance.x - obs.x) < obs.w / 2 + 14 &&
         Math.abs(ambulance.y - obs.y) < obs.h / 2 + 14
@@ -144,6 +149,7 @@ window.CityMap = (() => {
     // Roadwork barriers / obstacles (Level 2+)
     if (levelIndex >= 1) {
       for (const obs of ROAD_OBSTACLES) {
+        if (levelIndex < obs.minLevel) continue;
         ctx.fillStyle = '#ea580c';
         ctx.fillRect(obs.x - obs.w / 2, obs.y - obs.h / 2, obs.w, obs.h);
         ctx.fillStyle = '#f8fafc';
