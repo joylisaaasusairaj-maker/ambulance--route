@@ -33,7 +33,7 @@
     { name: 'Training Mission', target: 1, time: 120, trafficSpeed: 0.55, extraCars: 0, night: false },
     { name: 'Rush Hour', target: 3, time: 65, trafficSpeed: 1.3, extraCars: 3, night: false },
     { name: 'Night Shift', target: 4, time: 80, trafficSpeed: 1.45, extraCars: 3, night: true },
-    { name: 'Code Red', target: 5, time: 90, trafficSpeed: 1.55, extraCars: 3, night: false },
+    { name: 'Code Red', target: 5, time: 85, trafficSpeed: 1.65, extraCars: 4, night: false },
   ];
 
   // Load sprites from assets/sprites/
@@ -163,8 +163,8 @@
     if (reason === 'level_complete') {
       const isFinal = currentLevel >= LEVELS.length - 1;
       if (isFinal) {
-        gameOverTitle.textContent = 'Mission Complete — All 4 Levels!';
-        gameOverSummary.textContent = `Result: Victory | Final Score: ${score} pts | Completion Time: ${timeStr}`;
+        gameOverTitle.textContent = 'Code Red Complete — City Hero!';
+        gameOverSummary.textContent = `All 4 Missions Cleared! Final Score: ${score} pts | Level 4 Time: ${timeStr}`;
       } else {
         gameOverTitle.textContent = `Level ${currentLevel + 1} Complete!`;
         gameOverSummary.textContent = `Result: Success | Score: ${score} pts | Time: ${timeStr} | Next: ${LEVELS[currentLevel + 1].name}`;
