@@ -194,21 +194,33 @@
       }
     }
 
-    const onRoad = window.CityMap.isOnRoad(ambulance.x, ambulance.y);
-    const effectiveMax = onRoad ? ambulance.maxSpeed : ambulance.maxSpeed * 0.55;
-    ambulance.speed = Math.max(-effectiveMax * 0.5, Math.min(effectiveMax, ambulance.speed));
+    const effectiveMax = ambulance.maxSpeed;
+    ambulance.speed = Math.max(-effectiveMax * 0.45, Math.min(effectiveMax, ambulance.speed));
 
-    if (Math.abs(ambulance.speed) > 12) {
+    if (Math.abs(ambulance.speed) > 10) {
       const dir = ambulance.speed >= 0 ? 1 : -1;
       if (left) ambulance.angle -= ambulance.turnSpeed * dir * dt;
       if (right) ambulance.angle += ambulance.turnSpeed * dir * dt;
     }
 
-    ambulance.x += Math.sin(ambulance.angle) * ambulance.speed * dt;
-    ambulance.y -= Math.cos(ambulance.angle) * ambulance.speed * dt;
+    const vx = Math.sin(ambulance.angle) * ambulance.speed * dt;
+    const vy = -Math.cos(ambulance.angle) * ambulance.speed * dt;
 
-    ambulance.x = Math.max(24, Math.min(window.CityMap.WIDTH - 24, ambulance.x));
-    ambulance.y = Math.max(24, Math.min(window.CityMap.HEIGHT - 24, ambulance.y));
+    // Keep ambulance strictly within playable road boundaries (slide along curbs)
+    const nextX = Math.max(24, Math.min(window.CityMap.WIDTH - 24, ambulance.x + vx));
+    const nextY = Math.max(24, Math.min(window.CityMap.HEIGHT - 24, ambulance.y + vy));
+
+    if (window.CityMap.isOnRoad(nextX, ambulance.y, 16)) {
+      ambulance.x = nextX;
+    } else {
+      ambulance.speed *= 0.85;
+    }
+
+    if (window.CityMap.isOnRoad(ambulance.x, nextY, 16)) {
+      ambulance.y = nextY;
+    } else {
+      ambulance.speed *= 0.85;
+    }
 
     window.TrafficManager.update(dt, ambulance, sirenOn);
 
