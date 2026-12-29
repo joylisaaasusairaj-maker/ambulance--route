@@ -11,7 +11,15 @@
 
   const sirenBtn = document.getElementById('sirenBtn');
   const muteBtn = document.getElementById('muteBtn');
-  const startBtn = document.getElementById('startBtn');
+  const playBtn = document.getElementById('playBtn');
+  const levelSelectBtn = document.getElementById('levelSelectBtn');
+  const instructionsBtn = document.getElementById('instructionsBtn');
+  const menuSoundBtn = document.getElementById('menuSoundBtn');
+  const backFromLevelsBtn = document.getElementById('backFromLevelsBtn');
+  const backFromInstructionsBtn = document.getElementById('backFromInstructionsBtn');
+  const mainMenuPanel = document.getElementById('mainMenuPanel');
+  const levelSelectPanel = document.getElementById('levelSelectPanel');
+  const instructionsPanel = document.getElementById('instructionsPanel');
   const nextLevelBtn = document.getElementById('nextLevelBtn');
   const restartBtn = document.getElementById('restartBtn');
   const startOverlay = document.getElementById('startOverlay');
@@ -121,6 +129,7 @@
     const next = !window.SoundFX.isMuted();
     window.SoundFX.setMuted(next);
     muteBtn.textContent = next ? 'Audio: OFF' : 'Audio: ON';
+    menuSoundBtn.textContent = next ? 'Sound: OFF' : 'Sound: ON';
     if (next && sirenOn) {
       sirenOn = false;
       sirenBtn.classList.remove('active');
@@ -373,12 +382,36 @@
 
   sirenBtn.addEventListener('click', toggleSiren);
   muteBtn.addEventListener('click', toggleMute);
+  menuSoundBtn.addEventListener('click', toggleMute);
 
-  startBtn.addEventListener('click', () => {
+  function showMenuPanel(panel) {
+    mainMenuPanel.classList.add('hidden');
+    levelSelectPanel.classList.add('hidden');
+    instructionsPanel.classList.add('hidden');
+    panel.classList.remove('hidden');
+  }
+
+  playBtn.addEventListener('click', () => {
     window.SoundFX.ensureContext();
     startOverlay.classList.add('hidden');
     startLevel(0, false);
     running = true;
+  });
+
+  levelSelectBtn.addEventListener('click', () => showMenuPanel(levelSelectPanel));
+  instructionsBtn.addEventListener('click', () => showMenuPanel(instructionsPanel));
+  backFromLevelsBtn.addEventListener('click', () => showMenuPanel(mainMenuPanel));
+  backFromInstructionsBtn.addEventListener('click', () => showMenuPanel(mainMenuPanel));
+
+  document.querySelectorAll('.btn-level').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.level) || 0;
+      window.SoundFX.ensureContext();
+      startOverlay.classList.add('hidden');
+      showMenuPanel(mainMenuPanel);
+      startLevel(idx, false);
+      running = true;
+    });
   });
 
   nextLevelBtn.addEventListener('click', () => {

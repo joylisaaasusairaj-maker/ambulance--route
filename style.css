@@ -213,6 +213,104 @@ body {
   display: none !important;
 }
 
+/* Ambulance-themed Main Menu */
+.menu-bg {
+  background:
+    radial-gradient(circle at 20% 25%, rgba(239, 68, 68, 0.24), transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(59, 130, 246, 0.24), transparent 45%),
+    linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(11, 17, 32, 0.96));
+}
+
+.menu-card {
+  max-width: 460px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  animation: menuFadeIn 0.22s ease-out;
+}
+
+@keyframes menuFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.menu-badge {
+  display: inline-block;
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.menu-title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.menu-subtitle {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin-bottom: 20px;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-lg {
+  padding: 12px 24px;
+  font-size: 1.05rem;
+}
+
+.btn-menu {
+  background: #0f172a;
+  border-color: var(--border);
+  padding: 10px 16px;
+  font-size: 0.95rem;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.btn-level {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px;
+  background: #0f172a;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.btn-level:hover {
+  border-color: var(--blue);
+  background: #1e293b;
+}
+
+.btn-level span {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
 .controls-list {
   list-style: none;
   text-align: left;

@@ -50,18 +50,51 @@
         Objective: Pick up the patient!
       </div>
 
-      <div id="startOverlay" class="overlay">
-        <div class="modal">
-          <h2>2D Ambulance Route</h2>
-          <p>
-            Navigate city streets, pick up patients in distress, and rush them to the hospital before time runs out.
-          </p>
+      <div id="startOverlay" class="overlay menu-bg">
+        <!-- Main Menu View -->
+        <div id="mainMenuPanel" class="modal menu-card">
+          <div class="menu-badge">EMERGENCY DISPATCH</div>
+          <h2 class="menu-title">Ambulance Route</h2>
+          <p class="menu-subtitle">Race through city traffic, rescue patients, and beat the clock.</p>
+          <div class="menu-actions">
+            <button id="playBtn" class="btn btn-primary btn-lg" type="button">Play</button>
+            <button id="levelSelectBtn" class="btn btn-menu" type="button">Level Selection</button>
+            <button id="instructionsBtn" class="btn btn-menu" type="button">Instructions</button>
+            <button id="menuSoundBtn" class="btn btn-menu" type="button">Sound: ON</button>
+          </div>
+        </div>
+
+        <!-- Level Selection View -->
+        <div id="levelSelectPanel" class="modal menu-card hidden">
+          <h2>Select Level</h2>
+          <p class="menu-subtitle">Choose your dispatch shift.</p>
+          <div class="level-grid">
+            <button class="btn btn-level" data-level="0" type="button">
+              <strong>Level 1</strong><span>Downtown Dispatch</span>
+            </button>
+            <button class="btn btn-level" data-level="1" type="button">
+              <strong>Level 2</strong><span>Rush Hour</span>
+            </button>
+            <button class="btn btn-level" data-level="2" type="button">
+              <strong>Level 3</strong><span>Night Shift</span>
+            </button>
+            <button class="btn btn-level" data-level="3" type="button">
+              <strong>Level 4</strong><span>Code Red</span>
+            </button>
+          </div>
+          <button id="backFromLevelsBtn" class="btn btn-secondary" type="button">Back to Menu</button>
+        </div>
+
+        <!-- Instructions View -->
+        <div id="instructionsPanel" class="modal menu-card hidden">
+          <h2>Instructions</h2>
           <ul class="controls-list">
             <li><strong>Drive:</strong> W A S D or Arrow Keys</li>
             <li><strong>Siren:</strong> Spacebar (clears nearby traffic)</li>
             <li><strong>Pause / Mute:</strong> P / M</li>
+            <li><strong>Goal:</strong> Pick up patients and deliver them to the Hospital before time or hull runs out.</li>
           </ul>
-          <button id="startBtn" class="btn btn-primary" type="button">Start Shift</button>
+          <button id="backFromInstructionsBtn" class="btn btn-secondary" type="button">Back to Menu</button>
         </div>
       </div>
 
