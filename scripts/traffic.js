@@ -17,10 +17,14 @@ window.TrafficManager = (() => {
     return VEHICLE_TYPES[3];
   }
 
-  function spawnInitial(speedMultiplier = 1, extraCars = 0) {
+  function spawnInitial(speedMultiplier = 1, extraCars = 0, ambulance = { x: 130, y: 490 }) {
     vehicles.length = 0;
     const hRoads = window.CityMap.H_ROADS;
     const vRoads = window.CityMap.V_ROADS;
+
+    function isSafeFromAmbulance(x, y) {
+      return Math.hypot(x - ambulance.x, y - ambulance.y) > 120;
+    }
 
     // Horizontal lanes
     hRoads.forEach((ry, idx) => {
@@ -29,9 +33,14 @@ window.TrafficManager = (() => {
       const count = 1 + (extraCars > idx ? 1 : 0);
       for (let c = 0; c < count; c++) {
         const spec = pickVehicleSpec();
+        let x = (idx * 280 + c * 420 + 120) % window.CityMap.WIDTH;
+        const y = ry + laneOffset;
+        if (!isSafeFromAmbulance(x, y)) {
+          x = (x + 260) % window.CityMap.WIDTH;
+        }
         vehicles.push({
-          x: (idx * 280 + c * 420 + 120) % window.CityMap.WIDTH,
-          y: ry + laneOffset,
+          x,
+          y,
           vx: dir * (95 + idx * 12) * spec.speedFactor * speedMultiplier,
           vy: 0,
           angle: dir === 1 ? Math.PI / 2 : -Math.PI / 2,
@@ -47,9 +56,14 @@ window.TrafficManager = (() => {
       const dir = idx % 2 === 0 ? 1 : -1;
       const laneOffset = -dir * 19;
       const spec = pickVehicleSpec();
+      const x = rx + laneOffset;
+      let y = (idx * 170 + 80) % window.CityMap.HEIGHT;
+      if (!isSafeFromAmbulance(x, y)) {
+        y = (y + 200) % window.CityMap.HEIGHT;
+      }
       vehicles.push({
-        x: rx + laneOffset,
-        y: (idx * 170 + 80) % window.CityMap.HEIGHT,
+        x,
+        y,
         vx: 0,
         vy: dir * (90 + (idx % 2) * 18) * spec.speedFactor * speedMultiplier,
         angle: dir === 1 ? Math.PI : 0,

@@ -105,7 +105,7 @@
     ambulance.speed = 0;
 
     patient = window.CityMap.randomPickupZone(ambulance.x, ambulance.y);
-    window.TrafficManager.spawnInitial(cfg.trafficSpeed, cfg.extraCars);
+    window.TrafficManager.spawnInitial(cfg.trafficSpeed, cfg.extraCars, ambulance);
     updateHUD();
     bannerEl.textContent =
       currentLevel === 0
