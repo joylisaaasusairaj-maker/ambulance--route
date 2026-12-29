@@ -54,8 +54,7 @@
   };
 
   const keys = new Set();
-  let running = false;
-  let paused = false;
+  let gameState = 'MAIN_MENU'; // MAIN_MENU | PLAYING | PAUSED | LEVEL_COMPLETE | GAME_OVER | VICTORY
   let lastTime = 0;
   let elapsed = 0;
 
@@ -129,7 +128,7 @@
   }
 
   function toggleSiren() {
-    if (!running || paused) return;
+    if (gameState !== 'PLAYING') return;
     sirenOn = !sirenOn;
     sirenBtn.classList.toggle('active', sirenOn);
     sirenBtn.textContent = sirenOn ? 'Siren: ON' : 'Siren: OFF';
@@ -153,7 +152,6 @@
   }
 
   function endGame(reason) {
-    running = false;
     window.SoundFX.stopSiren();
     window.SoundFX.stopMusic();
     window.SoundFX.stopEngine();
@@ -163,14 +161,17 @@
     if (reason === 'level_complete') {
       const isFinal = currentLevel >= LEVELS.length - 1;
       if (isFinal) {
+        gameState = 'VICTORY';
         gameOverTitle.textContent = 'Code Red Complete — City Hero!';
         gameOverSummary.textContent = `All 4 Missions Cleared! Final Score: ${score} pts | Level 4 Time: ${timeStr}`;
       } else {
+        gameState = 'LEVEL_COMPLETE';
         gameOverTitle.textContent = `Level ${currentLevel + 1} Complete!`;
         gameOverSummary.textContent = `Result: Success | Score: ${score} pts | Time: ${timeStr} | Next: ${LEVELS[currentLevel + 1].name}`;
         nextLevelBtn.classList.remove('hidden');
       }
     } else {
+      gameState = 'GAME_OVER';
       gameOverTitle.textContent = reason === 'hull' ? 'Mission Failed — Ambulance Disabled' : 'Mission Failed — Time Expired';
       gameOverSummary.textContent = `Result: Failed on Level ${currentLevel + 1} | Final Score: ${score} pts | Time: ${timeStr}`;
     }
@@ -178,7 +179,7 @@
   }
 
   function update(dt) {
-    if (!running || paused) return;
+    if (gameState !== 'PLAYING') return;
 
     const cfg = LEVELS[currentLevel];
     elapsed += dt;
@@ -459,13 +460,20 @@
       toggleSiren();
     } else if (e.code === 'KeyM' && !e.repeat) {
       toggleMute();
-    } else if (e.code === 'KeyP' && !e.repeat && running) {
-      paused = !paused;
-      bannerEl.textContent = paused
-        ? 'PAUSED — Press P to resume'
-        : hasPatient
+    } else if (e.code === 'KeyP' && !e.repeat && (gameState === 'PLAYING' || gameState === 'PAUSED')) {
+      gameState = gameState === 'PLAYING' ? 'PAUSED' : 'PLAYING';
+      if (gameState === 'PAUSED') {
+        window.SoundFX.stopSiren();
+        window.SoundFX.stopMusic();
+        window.SoundFX.stopEngine();
+        bannerEl.textContent = 'PAUSED — Press P to resume';
+      } else {
+        window.SoundFX.startMusic();
+        if (sirenOn) window.SoundFX.startSiren();
+        bannerEl.textContent = hasPatient
           ? 'Patient aboard! Rush to the Hospital!'
-          : `Level ${currentLevel + 1}: ${LEVELS[currentLevel].name} — Pick up the patient!`;
+          : `Level ${currentLevel + 1}: ${LEVELS[currentLevel].name} — ${LEVELS[currentLevel].mission}`;
+      }
     }
   });
 
@@ -490,7 +498,7 @@
     startOverlay.classList.add('hidden');
     startLevel(0, false);
     window.SoundFX.startMusic();
-    running = true;
+    gameState = 'PLAYING';
   });
 
   levelSelectBtn.addEventListener('click', () => {
@@ -519,7 +527,7 @@
       showMenuPanel(mainMenuPanel);
       startLevel(idx, false);
       window.SoundFX.startMusic();
-      running = true;
+      gameState = 'PLAYING';
     });
   });
 
@@ -529,7 +537,7 @@
     gameOverOverlay.classList.add('hidden');
     startLevel(currentLevel + 1, true);
     window.SoundFX.startMusic();
-    running = true;
+    gameState = 'PLAYING';
   });
 
   restartBtn.addEventListener('click', () => {
@@ -538,7 +546,7 @@
     gameOverOverlay.classList.add('hidden');
     startLevel(0, false);
     window.SoundFX.startMusic();
-    running = true;
+    gameState = 'PLAYING';
   });
 
   // Initial render
