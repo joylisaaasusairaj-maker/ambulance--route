@@ -358,6 +358,12 @@
     ctx.restore();
 
     drawDirectionArrow();
+
+    // Red impact flash feedback on collision
+    if (hitCooldown > 0.55) {
+      ctx.fillStyle = `rgba(239, 68, 68, ${(hitCooldown - 0.55) * 1.1})`;
+      ctx.fillRect(0, 0, window.CityMap.WIDTH, window.CityMap.HEIGHT);
+    }
   }
 
   function loop(timestamp) {

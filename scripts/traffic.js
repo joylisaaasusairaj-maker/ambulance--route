@@ -94,11 +94,54 @@ window.TrafficManager = (() => {
     }
   }
 
+  function getCorners(x, y, w, h, angle) {
+    const hw = w / 2;
+    const hh = h / 2;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    return [
+      { x: x + (-hw * cos - -hh * sin), y: y + (-hw * sin + -hh * cos) },
+      { x: x + (hw * cos - -hh * sin), y: y + (hw * sin + -hh * cos) },
+      { x: x + (hw * cos - hh * sin), y: y + (hw * sin + hh * cos) },
+      { x: x + (-hw * cos - hh * sin), y: y + (-hw * sin + hh * cos) },
+    ];
+  }
+
+  function polygonsOverlap(a, b) {
+    for (const poly of [a, b]) {
+      for (let i = 0; i < poly.length; i++) {
+        const p1 = poly[i];
+        const p2 = poly[(i + 1) % poly.length];
+        const axisX = -(p2.y - p1.y);
+        const axisY = p2.x - p1.x;
+
+        let minA = Infinity, maxA = -Infinity;
+        for (const p of a) {
+          const proj = p.x * axisX + p.y * axisY;
+          if (proj < minA) minA = proj;
+          if (proj > maxA) maxA = proj;
+        }
+
+        let minB = Infinity, maxB = -Infinity;
+        for (const p of b) {
+          const proj = p.x * axisX + p.y * axisY;
+          if (proj < minB) minB = proj;
+          if (proj > maxB) maxB = proj;
+        }
+
+        if (maxA < minB || maxB < minA) return false;
+      }
+    }
+    return true;
+  }
+
   function checkCollision(ambulance) {
+    const ambBox = getCorners(ambulance.x, ambulance.y, 30, 56, ambulance.angle);
     for (const v of vehicles) {
-      const hitRadius = v.type === 'bus' || v.type === 'truck' ? 34 : 28;
-      const dist = Math.hypot(v.x - ambulance.x, v.y - ambulance.y);
-      if (dist < hitRadius) {
+      // Quick broad-phase check before exact OBB SAT test
+      if (Math.hypot(v.x - ambulance.x, v.y - ambulance.y) > 75) continue;
+      const vBox = getCorners(v.x, v.y, v.w - 4, v.h - 4, v.angle);
+      if (polygonsOverlap(ambBox, vBox)) {
         return v;
       }
     }
