@@ -69,6 +69,7 @@
   let hasPatient = false;
   let patient = null;
   let hitCooldown = 0;
+  let arrivalRing = 0;
 
   const ambulance = {
     x: 130,
@@ -193,6 +194,9 @@
     if (hitCooldown > 0) {
       hitCooldown -= dt;
     }
+    if (arrivalRing > 0) {
+      arrivalRing = Math.max(0, arrivalRing - dt * 1.8);
+    }
 
     // Driving physics
     const forward = keys.has('ArrowUp') || keys.has('KeyW');
@@ -288,6 +292,7 @@
         score += 150 + Math.round(timeLeft * 2);
         timeLeft = Math.min(120, timeLeft + 12);
         hull = Math.min(100, hull + 10);
+        arrivalRing = 1;
         window.SoundFX.playDeliver();
 
         if (saved >= cfg.target) {
@@ -387,6 +392,13 @@
       ctx.fill();
     }
 
+    // Speed motion trail when driving fast
+    if (Math.abs(ambulance.speed) > 160) {
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.22)';
+      ctx.fillRect(-10, 32, 4, 10);
+      ctx.fillRect(6, 32, 4, 10);
+    }
+
     if (hitCooldown > 0 && Math.floor(elapsed * 16) % 2 === 0) {
       ctx.globalAlpha = 0.55;
     }
@@ -407,6 +419,18 @@
     ctx.restore();
 
     drawDirectionArrow();
+
+    // Destination arrival celebration ring
+    if (arrivalRing > 0) {
+      const h = window.CityMap.HOSPITAL;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(h.x, h.y, 40 + (1 - arrivalRing) * 45, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(34, 197, 94, ${arrivalRing})`;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Red impact flash feedback on collision
     if (hitCooldown > 0.55) {
