@@ -30,10 +30,10 @@
   const gameOverSummary = document.getElementById('gameOverSummary');
 
   const LEVELS = [
-    { name: 'Training Mission', target: 1, time: 120, trafficSpeed: 0.55, extraCars: 0, night: false },
-    { name: 'Rush Hour', target: 3, time: 65, trafficSpeed: 1.3, extraCars: 3, night: false },
-    { name: 'Night Shift', target: 4, time: 80, trafficSpeed: 1.45, extraCars: 3, night: true },
-    { name: 'Code Red', target: 5, time: 85, trafficSpeed: 1.65, extraCars: 4, night: false },
+    { name: 'Training Mission', mission: 'Rescue 1 injured pedestrian and deliver to City Hospital.', target: 1, time: 120, trafficSpeed: 0.55, extraCars: 0, night: false },
+    { name: 'Rush Hour', mission: 'Respond to 3 rush-hour emergencies and reach City Hospital.', target: 3, time: 65, trafficSpeed: 1.3, extraCars: 3, night: false },
+    { name: 'Night Shift', mission: 'Complete 4 night-shift rescues using your headlights.', target: 4, time: 80, trafficSpeed: 1.45, extraCars: 3, night: true },
+    { name: 'Code Red', mission: 'Clear 5 critical Code Red emergencies before time expires.', target: 5, time: 85, trafficSpeed: 1.65, extraCars: 4, night: false },
   ];
 
   // Load sprites from assets/sprites/
@@ -107,10 +107,7 @@
     patient = window.CityMap.randomPickupZone(ambulance.x, ambulance.y);
     window.TrafficManager.spawnInitial(cfg.trafficSpeed, cfg.extraCars, ambulance);
     updateHUD();
-    bannerEl.textContent =
-      currentLevel === 0
-        ? 'Training: Use Arrow Keys or WASD to reach the red emergency marker!'
-        : `Level ${currentLevel + 1}: ${cfg.name} — Pick up the patient!`;
+    bannerEl.textContent = `Level ${currentLevel + 1}: ${cfg.name} — ${cfg.mission}`;
   }
 
   function updateHUD() {
