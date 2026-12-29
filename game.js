@@ -63,6 +63,7 @@
   let score = 0;
   let saved = 0;
   let timeLeft = LEVELS[0].time;
+  let levelElapsed = 0;
   let hull = 100;
   let sirenOn = false;
   let hasPatient = false;
@@ -89,6 +90,7 @@
     }
     saved = 0;
     timeLeft = cfg.time;
+    levelElapsed = 0;
     hull = 100;
     hasPatient = false;
     hitCooldown = 0;
@@ -154,19 +156,20 @@
     window.SoundFX.stopSiren();
     nextLevelBtn.classList.add('hidden');
 
+    const timeStr = `${levelElapsed.toFixed(1)}s`;
     if (reason === 'level_complete') {
       const isFinal = currentLevel >= LEVELS.length - 1;
       if (isFinal) {
-        gameOverTitle.textContent = 'All 4 Levels Complete!';
-        gameOverSummary.textContent = `Outstanding dispatch! Final Score: ${score} points.`;
+        gameOverTitle.textContent = 'Mission Complete — All 4 Levels!';
+        gameOverSummary.textContent = `Result: Victory | Final Score: ${score} pts | Completion Time: ${timeStr}`;
       } else {
         gameOverTitle.textContent = `Level ${currentLevel + 1} Complete!`;
-        gameOverSummary.textContent = `Next: ${LEVELS[currentLevel + 1].name}. Current Score: ${score}`;
+        gameOverSummary.textContent = `Result: Success | Score: ${score} pts | Time: ${timeStr} | Next: ${LEVELS[currentLevel + 1].name}`;
         nextLevelBtn.classList.remove('hidden');
       }
     } else {
-      gameOverTitle.textContent = reason === 'hull' ? 'Ambulance Disabled' : 'Time Expired';
-      gameOverSummary.textContent = `Reached Level ${currentLevel + 1} (${LEVELS[currentLevel].name}) with ${score} points.`;
+      gameOverTitle.textContent = reason === 'hull' ? 'Mission Failed — Ambulance Disabled' : 'Mission Failed — Time Expired';
+      gameOverSummary.textContent = `Result: Failed on Level ${currentLevel + 1} | Final Score: ${score} pts | Time: ${timeStr}`;
     }
     gameOverOverlay.classList.remove('hidden');
   }
@@ -176,6 +179,7 @@
 
     const cfg = LEVELS[currentLevel];
     elapsed += dt;
+    levelElapsed += dt;
     timeLeft -= dt;
     if (timeLeft <= 0) {
       timeLeft = 0;
@@ -242,6 +246,7 @@
       if (hitCar) {
         hitCooldown = 0.8;
         hull -= 20;
+        score = Math.max(0, score - 25);
         ambulance.speed *= -0.35;
         window.SoundFX.playCrash();
         if (hull <= 0) {
