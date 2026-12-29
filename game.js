@@ -288,19 +288,44 @@
     const dx = target.x - ambulance.x;
     const dy = target.y - ambulance.y;
     const dist = Math.hypot(dx, dy);
-    if (dist < 60) return;
-
     const angle = Math.atan2(dy, dx);
+
+    // On-ambulance directional arrow
+    if (dist >= 60) {
+      ctx.save();
+      ctx.translate(ambulance.x, ambulance.y);
+      ctx.rotate(angle);
+      ctx.fillStyle = hasPatient ? '#22c55e' : '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(42, 0);
+      ctx.lineTo(30, -7);
+      ctx.lineTo(30, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Live Navigation Indicator (Target + Remaining Distance)
+    const meters = Math.max(0, Math.round(dist * 0.6));
+    const label = hasPatient ? 'HOSPITAL' : 'EMERGENCY';
+    const color = hasPatient ? '#22c55e' : '#ef4444';
+
     ctx.save();
-    ctx.translate(ambulance.x, ambulance.y);
-    ctx.rotate(angle);
-    ctx.fillStyle = hasPatient ? '#22c55e' : '#ef4444';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(42, 0);
-    ctx.lineTo(30, -7);
-    ctx.lineTo(30, 7);
-    ctx.closePath();
+    ctx.roundRect(14, 14, 168, 36, 10);
     ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = color;
+    ctx.font = 'bold 12px system-ui, sans-serif';
+    ctx.fillText(label, 26, 30);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '600 12px system-ui, sans-serif';
+    ctx.fillText(`${meters}m away`, 26, 44);
     ctx.restore();
   }
 
