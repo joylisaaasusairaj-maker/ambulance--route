@@ -528,6 +528,24 @@
     keys.delete(e.code);
   });
 
+  // Touch driving controls for mobile/tablet
+  document.querySelectorAll('.touch-btn').forEach((btn) => {
+    const code = btn.dataset.key;
+    if (!code) return;
+    const press = (e) => {
+      e.preventDefault();
+      keys.add(code);
+    };
+    const release = (e) => {
+      e.preventDefault();
+      keys.delete(code);
+    };
+    btn.addEventListener('pointerdown', press);
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('pointerleave', release);
+  });
+
   sirenBtn.addEventListener('click', toggleSiren);
   muteBtn.addEventListener('click', toggleMute);
   menuSoundBtn.addEventListener('click', toggleMute);

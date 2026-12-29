@@ -334,6 +334,77 @@ body {
   color: var(--muted);
 }
 
+/* Mobile Touch Controls */
+.touch-controls {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 4px;
+  user-select: none;
+  touch-action: none;
+}
+
+.touch-group {
+  display: flex;
+  gap: 10px;
+}
+
+.touch-btn {
+  min-width: 64px;
+  height: 52px;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.touch-gas {
+  background: rgba(34, 197, 94, 0.2);
+  border-color: var(--green);
+}
+
+.touch-brake {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: var(--accent);
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 768px) {
+  .touch-controls {
+    display: flex;
+  }
+
+  body {
+    padding: 8px;
+  }
+
+  .hud {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .hud-stats {
+    gap: 10px;
+  }
+
+  .stat {
+    min-width: 44px;
+  }
+
+  .stat-value {
+    font-size: 0.92rem;
+  }
+
+  .level-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal {
+    padding: 18px;
+  }
+}
+
 .controls-list {
   list-style: none;
   text-align: left;
