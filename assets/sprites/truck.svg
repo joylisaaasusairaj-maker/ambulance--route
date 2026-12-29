@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 62 140" width="62" height="140">
+  <rect x="6" y="6" width="52" height="130" rx="8" fill="rgba(0,0,0,0.3)"/>
+  <!-- Cab -->
+  <rect x="8" y="4" width="46" height="34" rx="7" fill="#64748b" stroke="#334155" stroke-width="2"/>
+  <rect x="12" y="10" width="38" height="12" rx="3" fill="#0f172a"/>
+  <!-- Trailer -->
+  <rect x="5" y="40" width="52" height="92" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="31" y1="44" x2="31" y2="128" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="10" y="4" width="8" height="4" rx="1" fill="#fef08a"/>
+  <rect x="44" y="4" width="8" height="4" rx="1" fill="#fef08a"/>
+</svg>

@@ -45,6 +45,8 @@
     ambulance: loadSprite('assets/sprites/ambulance.svg'),
     sedan: loadSprite('assets/sprites/car-sedan.svg'),
     taxi: loadSprite('assets/sprites/car-taxi.svg'),
+    bus: loadSprite('assets/sprites/bus.svg'),
+    truck: loadSprite('assets/sprites/truck.svg'),
     hospital: loadSprite('assets/sprites/hospital.svg'),
     patient: loadSprite('assets/sprites/patient.svg'),
   };
@@ -314,7 +316,7 @@
       isNight
     );
 
-    window.TrafficManager.draw(ctx, sprites.sedan, sprites.taxi);
+    window.TrafficManager.draw(ctx, sprites);
 
     // Draw ambulance
     ctx.save();
