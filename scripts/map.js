@@ -1,4 +1,4 @@
-// City grid map: multi-lane roads, sidewalks, crosswalks, buildings, hospital, and patient zones
+// City grid map: multi-lane roads, road markings, intersections, buildings, trees, and roadside objects
 window.CityMap = (() => {
   const WIDTH = 960;
   const HEIGHT = 600;
@@ -17,6 +17,21 @@ window.CityMap = (() => {
     { x: 185, y: 355, w: 120, h: 80, color: '#3b2f4a', roof: '#524266' },
     { x: 415, y: 355, w: 130, h: 80, color: '#334155', roof: '#475569' },
     { x: 655, y: 355, w: 120, h: 80, color: '#1e3a5f', roof: '#2b4c7e' },
+  ];
+
+  const TREES = [
+    { x: 55, y: 180, r: 16 },
+    { x: 55, y: 235, r: 14 },
+    { x: 55, y: 380, r: 16 },
+    { x: 55, y: 425, r: 13 },
+    { x: 905, y: 205, r: 15 },
+    { x: 905, y: 395, r: 16 },
+    { x: 245, y: 38, r: 14 },
+    { x: 480, y: 38, r: 15 },
+    { x: 715, y: 38, r: 14 },
+    { x: 245, y: 562, r: 15 },
+    { x: 480, y: 562, r: 14 },
+    { x: 715, y: 562, r: 15 },
   ];
 
   const PICKUP_ZONES = [
@@ -52,20 +67,28 @@ window.CityMap = (() => {
   }
 
   function drawCrosswalks(ctx) {
-    ctx.fillStyle = 'rgba(248, 250, 252, 0.35)';
+    ctx.fillStyle = 'rgba(248, 250, 252, 0.42)';
     const half = ROAD_WIDTH / 2;
     for (const rx of V_ROADS) {
       for (const ry of H_ROADS) {
-        // Horizontal crosswalk stripes
         for (let i = -24; i <= 24; i += 12) {
           ctx.fillRect(rx + i - 3, ry - half - 8, 6, 6);
           ctx.fillRect(rx + i - 3, ry + half + 2, 6, 6);
-        }
-        // Vertical crosswalk stripes
-        for (let i = -24; i <= 24; i += 12) {
           ctx.fillRect(rx - half - 8, ry + i - 3, 6, 6);
           ctx.fillRect(rx + half + 2, ry + i - 3, 6, 6);
         }
+      }
+    }
+  }
+
+  function drawScrollingRoadside(ctx, pulseTime, isNight) {
+    // Subtle scrolling streetlamp / bollard markers along road edges for speed sensation
+    const offset = (pulseTime * 45) % 80;
+    ctx.fillStyle = isNight ? 'rgba(250, 204, 21, 0.55)' : 'rgba(148, 163, 184, 0.45)';
+    for (const ry of H_ROADS) {
+      for (let x = -offset; x < WIDTH; x += 80) {
+        ctx.fillRect(x, ry - ROAD_WIDTH / 2 - 4, 6, 3);
+        ctx.fillRect(x + 40, ry + ROAD_WIDTH / 2 + 1, 6, 3);
       }
     }
   }
@@ -96,6 +119,9 @@ window.CityMap = (() => {
     // Crosswalks at intersections
     drawCrosswalks(ctx);
 
+    // Scrolling roadside markers
+    drawScrollingRoadside(ctx, pulseTime, isNight);
+
     // Dashed yellow centerlines
     ctx.strokeStyle = '#fbbf24';
     ctx.lineWidth = 2;
@@ -114,7 +140,7 @@ window.CityMap = (() => {
     }
     ctx.setLineDash([]);
 
-    // City blocks / buildings with rooftops
+    // City blocks / buildings with rooftops & vents
     for (const b of BUILDINGS) {
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.fillRect(b.x + 6, b.y + 6, b.w, b.h);
@@ -122,9 +148,29 @@ window.CityMap = (() => {
       ctx.fillRect(b.x, b.y, b.w, b.h);
       ctx.fillStyle = b.roof;
       ctx.fillRect(b.x + 10, b.y + 10, b.w - 20, b.h - 20);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(b.x + 20, b.y + 20, 18, 12);
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 2;
       ctx.strokeRect(b.x, b.y, b.w, b.h);
+    }
+
+    // Trees
+    for (const t of TREES) {
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.beginPath();
+      ctx.arc(t.x + 3, t.y + 3, t.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = isNight ? '#14532d' : '#166534';
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = isNight ? '#166534' : '#22c55e';
+      ctx.beginPath();
+      ctx.arc(t.x - 3, t.y - 3, t.r * 0.55, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Hospital drop-off zone
