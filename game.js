@@ -24,6 +24,7 @@
   const instructionsPanel = document.getElementById('instructionsPanel');
   const nextLevelBtn = document.getElementById('nextLevelBtn');
   const restartBtn = document.getElementById('restartBtn');
+  const gameOverMenuBtn = document.getElementById('gameOverMenuBtn');
   const pauseOverlay = document.getElementById('pauseOverlay');
   const resumeBtn = document.getElementById('resumeBtn');
   const pauseRestartBtn = document.getElementById('pauseRestartBtn');
@@ -168,16 +169,19 @@
         gameState = 'VICTORY';
         gameOverTitle.textContent = 'Code Red Complete — City Hero!';
         gameOverSummary.textContent = `All 4 Missions Cleared! Final Score: ${score} pts | Level 4 Time: ${timeStr}`;
+        restartBtn.textContent = 'Play Again';
       } else {
         gameState = 'LEVEL_COMPLETE';
         gameOverTitle.textContent = `Level ${currentLevel + 1} Complete!`;
         gameOverSummary.textContent = `Result: Success | Score: ${score} pts | Time: ${timeStr} | Next: ${LEVELS[currentLevel + 1].name}`;
         nextLevelBtn.classList.remove('hidden');
+        restartBtn.textContent = 'Replay Level';
       }
     } else {
       gameState = 'GAME_OVER';
       gameOverTitle.textContent = reason === 'hull' ? 'Mission Failed — Ambulance Disabled' : 'Mission Failed — Time Expired';
       gameOverSummary.textContent = `Result: Failed on Level ${currentLevel + 1} | Final Score: ${score} pts | Time: ${timeStr}`;
+      restartBtn.textContent = 'Retry Level';
     }
     gameOverOverlay.classList.remove('hidden');
   }
@@ -581,9 +585,18 @@
     window.SoundFX.ensureContext();
     window.SoundFX.playClick();
     gameOverOverlay.classList.add('hidden');
-    startLevel(0, false);
+    const targetLevel = gameState === 'VICTORY' ? 0 : currentLevel;
+    startLevel(targetLevel, false);
     window.SoundFX.startMusic();
     gameState = 'PLAYING';
+  });
+
+  gameOverMenuBtn.addEventListener('click', () => {
+    window.SoundFX.playClick();
+    gameOverOverlay.classList.add('hidden');
+    gameState = 'MAIN_MENU';
+    showMenuPanel(mainMenuPanel);
+    startOverlay.classList.remove('hidden');
   });
 
   // Initial render
