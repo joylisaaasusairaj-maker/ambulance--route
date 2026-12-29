@@ -34,6 +34,41 @@
   const gameOverTitle = document.getElementById('gameOverTitle');
   const gameOverSummary = document.getElementById('gameOverSummary');
 
+  const STORAGE_KEY = 'ambulanceRouteProgress';
+  let progress = { unlockedLevel: 0, completed: [false, false, false, false] };
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.unlockedLevel === 'number' && Array.isArray(parsed.completed)) {
+          progress = parsed;
+        }
+      }
+    } catch (_) {}
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch (_) {}
+  }
+
+  function renderLevelSelect() {
+    document.querySelectorAll('.btn-level').forEach((btn) => {
+      const idx = Number(btn.dataset.level) || 0;
+      const unlocked = idx <= progress.unlockedLevel;
+      const done = Boolean(progress.completed[idx]);
+      btn.disabled = !unlocked;
+      const badge = btn.querySelector('.level-status');
+      if (badge) {
+        badge.textContent = done ? 'Completed' : unlocked ? 'Unlocked' : 'Locked';
+        badge.className = `level-status ${done ? 'completed' : unlocked ? '' : 'locked'}`;
+      }
+    });
+  }
+
   const LEVELS = [
     { name: 'Training Mission', mission: 'Rescue 1 injured pedestrian and deliver to City Hospital.', target: 1, time: 120, trafficSpeed: 0.55, extraCars: 0, night: false },
     { name: 'Rush Hour', mission: 'Respond to 3 rush-hour emergencies and reach City Hospital.', target: 3, time: 65, trafficSpeed: 1.3, extraCars: 3, night: false },
@@ -164,6 +199,13 @@
 
     const timeStr = `${levelElapsed.toFixed(1)}s`;
     if (reason === 'level_complete') {
+      progress.completed[currentLevel] = true;
+      if (currentLevel + 1 < LEVELS.length && progress.unlockedLevel < currentLevel + 1) {
+        progress.unlockedLevel = currentLevel + 1;
+      }
+      saveProgress();
+      renderLevelSelect();
+
       const isFinal = currentLevel >= LEVELS.length - 1;
       if (isFinal) {
         gameState = 'VICTORY';
@@ -508,6 +550,7 @@
 
   levelSelectBtn.addEventListener('click', () => {
     window.SoundFX.playClick();
+    renderLevelSelect();
     showMenuPanel(levelSelectPanel);
   });
   instructionsBtn.addEventListener('click', () => {
@@ -600,6 +643,8 @@
   });
 
   // Initial render
+  loadProgress();
+  renderLevelSelect();
   startLevel(0, false);
   requestAnimationFrame(loop);
 })();

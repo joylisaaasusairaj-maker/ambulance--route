@@ -311,6 +311,29 @@ body {
   font-weight: 500;
 }
 
+.btn-level:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.level-status {
+  font-style: normal;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 4px;
+  color: var(--blue);
+}
+
+.level-status.completed {
+  color: var(--green);
+}
+
+.level-status.locked {
+  color: var(--muted);
+}
+
 .controls-list {
   list-style: none;
   text-align: left;
