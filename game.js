@@ -7,6 +7,8 @@
   const savedEl = document.getElementById('savedValue');
   const timerEl = document.getElementById('timerValue');
   const hullEl = document.getElementById('hullValue');
+  const speedEl = document.getElementById('speedValue');
+  const distEl = document.getElementById('distValue');
   const bannerEl = document.getElementById('statusBanner');
 
   const sirenBtn = document.getElementById('sirenBtn');
@@ -108,11 +110,19 @@
 
   function updateHUD() {
     const cfg = LEVELS[currentLevel];
+    const target = hasPatient ? window.CityMap.HOSPITAL : patient;
+    const distMeters = target
+      ? Math.max(0, Math.round(Math.hypot(target.x - ambulance.x, target.y - ambulance.y) * 0.6))
+      : 0;
+    const kmh = Math.round(Math.abs(ambulance.speed) * 0.45);
+
     levelEl.textContent = `${currentLevel + 1}/${LEVELS.length}`;
     scoreEl.textContent = String(score);
     savedEl.textContent = `${saved}/${cfg.target}`;
     timerEl.textContent = `${Math.max(0, Math.ceil(timeLeft))}s`;
     hullEl.textContent = `${Math.max(0, Math.round(hull))}%`;
+    speedEl.textContent = `${kmh} km/h`;
+    distEl.textContent = `${distMeters}m`;
   }
 
   function toggleSiren() {
