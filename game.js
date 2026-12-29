@@ -2,6 +2,11 @@
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
 
+  // Cached headlight gradient for Night Shift
+  const headlightGrad = ctx.createLinearGradient(0, -25, 0, -180);
+  headlightGrad.addColorStop(0, 'rgba(254, 240, 138, 0.35)');
+  headlightGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+
   const levelEl = document.getElementById('levelValue');
   const scoreEl = document.getElementById('scoreValue');
   const savedEl = document.getElementById('savedValue');
@@ -430,10 +435,7 @@
 
     // Headlight cone during Night Shift
     if (isNight) {
-      const grad = ctx.createLinearGradient(0, -25, 0, -180);
-      grad.addColorStop(0, 'rgba(254, 240, 138, 0.35)');
-      grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
-      ctx.fillStyle = grad;
+      ctx.fillStyle = headlightGrad;
       ctx.beginPath();
       ctx.moveTo(-12, -25);
       ctx.lineTo(-55, -180);

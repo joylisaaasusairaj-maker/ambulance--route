@@ -108,17 +108,23 @@ window.TrafficManager = (() => {
     }
   }
 
-  function getCorners(x, y, w, h, angle) {
+  // Pre-allocated corner buffers for zero-GC collision checks
+  const ambBox = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];
+  const vBox = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];
+
+  function fillCorners(out, x, y, w, h, angle) {
     const hw = w / 2;
     const hh = h / 2;
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
-    return [
-      { x: x + (-hw * cos - -hh * sin), y: y + (-hw * sin + -hh * cos) },
-      { x: x + (hw * cos - -hh * sin), y: y + (hw * sin + -hh * cos) },
-      { x: x + (hw * cos - hh * sin), y: y + (hw * sin + hh * cos) },
-      { x: x + (-hw * cos - hh * sin), y: y + (-hw * sin + hh * cos) },
-    ];
+    out[0].x = x + (-hw * cos + hh * sin);
+    out[0].y = y + (-hw * sin - hh * cos);
+    out[1].x = x + (hw * cos + hh * sin);
+    out[1].y = y + (hw * sin - hh * cos);
+    out[2].x = x + (hw * cos - hh * sin);
+    out[2].y = y + (hw * sin + hh * cos);
+    out[3].x = x + (-hw * cos - hh * sin);
+    out[3].y = y + (-hw * sin + hh * cos);
   }
 
   function polygonsOverlap(a, b) {
@@ -150,11 +156,11 @@ window.TrafficManager = (() => {
   }
 
   function checkCollision(ambulance) {
-    const ambBox = getCorners(ambulance.x, ambulance.y, 30, 56, ambulance.angle);
+    fillCorners(ambBox, ambulance.x, ambulance.y, 30, 56, ambulance.angle);
     for (const v of vehicles) {
       // Quick broad-phase check before exact OBB SAT test
       if (Math.hypot(v.x - ambulance.x, v.y - ambulance.y) > 75) continue;
-      const vBox = getCorners(v.x, v.y, v.w - 4, v.h - 4, v.angle);
+      fillCorners(vBox, v.x, v.y, v.w - 4, v.h - 4, v.angle);
       if (polygonsOverlap(ambBox, vBox)) {
         return v;
       }
