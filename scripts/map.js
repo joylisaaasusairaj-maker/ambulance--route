@@ -48,6 +48,25 @@ window.CityMap = (() => {
     { x: 830, y: 490 },
   ];
 
+  const ROAD_OBSTACLES = [
+    { x: 245, y: 110, w: 34, h: 18 },
+    { x: 480, y: 300, w: 34, h: 18 },
+    { x: 600, y: 395, w: 18, h: 34 },
+  ];
+
+  function checkObstacleCollision(ambulance, levelIndex) {
+    if (levelIndex < 1) return null;
+    for (const obs of ROAD_OBSTACLES) {
+      if (
+        Math.abs(ambulance.x - obs.x) < obs.w / 2 + 14 &&
+        Math.abs(ambulance.y - obs.y) < obs.h / 2 + 14
+      ) {
+        return obs;
+      }
+    }
+    return null;
+  }
+
   function isOnRoad(x, y, margin = 14) {
     const half = ROAD_WIDTH / 2 - margin;
     for (const ry of H_ROADS) {
@@ -93,7 +112,7 @@ window.CityMap = (() => {
     }
   }
 
-  function draw(ctx, hospitalSprite, patientSprite, patient, hasPatient, pulseTime, isNight) {
+  function draw(ctx, hospitalSprite, patientSprite, patient, hasPatient, pulseTime, isNight, levelIndex = 0) {
     // City grass / park base
     ctx.fillStyle = isNight ? '#0a1612' : '#14261c';
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
@@ -121,6 +140,16 @@ window.CityMap = (() => {
 
     // Scrolling roadside markers
     drawScrollingRoadside(ctx, pulseTime, isNight);
+
+    // Roadwork barriers / obstacles (Level 2+)
+    if (levelIndex >= 1) {
+      for (const obs of ROAD_OBSTACLES) {
+        ctx.fillStyle = '#ea580c';
+        ctx.fillRect(obs.x - obs.w / 2, obs.y - obs.h / 2, obs.w, obs.h);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(obs.x - obs.w / 2 + 4, obs.y - obs.h / 2 + 3, obs.w - 8, 4);
+      }
+    }
 
     // Dashed yellow centerlines
     ctx.strokeStyle = '#fbbf24';
@@ -209,6 +238,7 @@ window.CityMap = (() => {
     ROAD_WIDTH,
     HOSPITAL,
     isOnRoad,
+    checkObstacleCollision,
     randomPickupZone,
     draw,
   };

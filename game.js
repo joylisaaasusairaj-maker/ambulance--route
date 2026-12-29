@@ -31,7 +31,7 @@
 
   const LEVELS = [
     { name: 'Training Mission', target: 1, time: 120, trafficSpeed: 0.55, extraCars: 0, night: false },
-    { name: 'Rush Hour', target: 3, time: 80, trafficSpeed: 1.25, extraCars: 2, night: false },
+    { name: 'Rush Hour', target: 3, time: 65, trafficSpeed: 1.3, extraCars: 3, night: false },
     { name: 'Night Shift', target: 4, time: 85, trafficSpeed: 1.35, extraCars: 3, night: true },
     { name: 'Code Red', target: 5, time: 90, trafficSpeed: 1.55, extraCars: 3, night: false },
   ];
@@ -243,9 +243,11 @@
 
     window.TrafficManager.update(dt, ambulance, sirenOn);
 
-    // Collision check
+    // Collision check (traffic + road obstacles)
     if (hitCooldown <= 0) {
-      const hitCar = window.TrafficManager.checkCollision(ambulance);
+      const hitCar =
+        window.TrafficManager.checkCollision(ambulance) ||
+        window.CityMap.checkObstacleCollision(ambulance, currentLevel);
       if (hitCar) {
         hitCooldown = 0.8;
         hull -= 20;
@@ -359,7 +361,8 @@
       patient,
       hasPatient,
       elapsed,
-      isNight
+      isNight,
+      currentLevel
     );
 
     window.TrafficManager.draw(ctx, sprites);
