@@ -24,6 +24,10 @@
   const instructionsPanel = document.getElementById('instructionsPanel');
   const nextLevelBtn = document.getElementById('nextLevelBtn');
   const restartBtn = document.getElementById('restartBtn');
+  const pauseOverlay = document.getElementById('pauseOverlay');
+  const resumeBtn = document.getElementById('resumeBtn');
+  const pauseRestartBtn = document.getElementById('pauseRestartBtn');
+  const pauseMenuBtn = document.getElementById('pauseMenuBtn');
   const startOverlay = document.getElementById('startOverlay');
   const gameOverOverlay = document.getElementById('gameOverOverlay');
   const gameOverTitle = document.getElementById('gameOverTitle');
@@ -461,18 +465,15 @@
     } else if (e.code === 'KeyM' && !e.repeat) {
       toggleMute();
     } else if (e.code === 'KeyP' && !e.repeat && (gameState === 'PLAYING' || gameState === 'PAUSED')) {
-      gameState = gameState === 'PLAYING' ? 'PAUSED' : 'PLAYING';
-      if (gameState === 'PAUSED') {
+      if (gameState === 'PLAYING') {
+        gameState = 'PAUSED';
         window.SoundFX.stopSiren();
         window.SoundFX.stopMusic();
         window.SoundFX.stopEngine();
+        pauseOverlay.classList.remove('hidden');
         bannerEl.textContent = 'PAUSED — Press P to resume';
       } else {
-        window.SoundFX.startMusic();
-        if (sirenOn) window.SoundFX.startSiren();
-        bannerEl.textContent = hasPatient
-          ? 'Patient aboard! Rush to the Hospital!'
-          : `Level ${currentLevel + 1}: ${LEVELS[currentLevel].name} — ${LEVELS[currentLevel].mission}`;
+        resumeGame();
       }
     }
   });
@@ -529,6 +530,42 @@
       window.SoundFX.startMusic();
       gameState = 'PLAYING';
     });
+  });
+
+  function resumeGame() {
+    if (gameState !== 'PAUSED') return;
+    pauseOverlay.classList.add('hidden');
+    gameState = 'PLAYING';
+    window.SoundFX.startMusic();
+    if (sirenOn) window.SoundFX.startSiren();
+    bannerEl.textContent = hasPatient
+      ? 'Patient aboard! Rush to the Hospital!'
+      : `Level ${currentLevel + 1}: ${LEVELS[currentLevel].name} — ${LEVELS[currentLevel].mission}`;
+  }
+
+  resumeBtn.addEventListener('click', () => {
+    window.SoundFX.playClick();
+    resumeGame();
+  });
+
+  pauseRestartBtn.addEventListener('click', () => {
+    window.SoundFX.ensureContext();
+    window.SoundFX.playClick();
+    pauseOverlay.classList.add('hidden');
+    startLevel(currentLevel, false);
+    window.SoundFX.startMusic();
+    gameState = 'PLAYING';
+  });
+
+  pauseMenuBtn.addEventListener('click', () => {
+    window.SoundFX.playClick();
+    window.SoundFX.stopSiren();
+    window.SoundFX.stopMusic();
+    window.SoundFX.stopEngine();
+    pauseOverlay.classList.add('hidden');
+    gameState = 'MAIN_MENU';
+    showMenuPanel(mainMenuPanel);
+    startOverlay.classList.remove('hidden');
   });
 
   nextLevelBtn.addEventListener('click', () => {
