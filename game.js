@@ -154,6 +154,8 @@
   function endGame(reason) {
     running = false;
     window.SoundFX.stopSiren();
+    window.SoundFX.stopMusic();
+    window.SoundFX.stopEngine();
     nextLevelBtn.classList.add('hidden');
 
     const timeStr = `${levelElapsed.toFixed(1)}s`;
@@ -212,6 +214,7 @@
 
     const effectiveMax = ambulance.maxSpeed;
     ambulance.speed = Math.max(-effectiveMax * 0.45, Math.min(effectiveMax, ambulance.speed));
+    window.SoundFX.updateEngine(Math.abs(ambulance.speed) / effectiveMax);
 
     if (Math.abs(ambulance.speed) > 10) {
       const dir = ambulance.speed >= 0 ? 1 : -1;
@@ -459,38 +462,58 @@
 
   playBtn.addEventListener('click', () => {
     window.SoundFX.ensureContext();
+    window.SoundFX.playClick();
     startOverlay.classList.add('hidden');
     startLevel(0, false);
+    window.SoundFX.startMusic();
     running = true;
   });
 
-  levelSelectBtn.addEventListener('click', () => showMenuPanel(levelSelectPanel));
-  instructionsBtn.addEventListener('click', () => showMenuPanel(instructionsPanel));
-  backFromLevelsBtn.addEventListener('click', () => showMenuPanel(mainMenuPanel));
-  backFromInstructionsBtn.addEventListener('click', () => showMenuPanel(mainMenuPanel));
+  levelSelectBtn.addEventListener('click', () => {
+    window.SoundFX.playClick();
+    showMenuPanel(levelSelectPanel);
+  });
+  instructionsBtn.addEventListener('click', () => {
+    window.SoundFX.playClick();
+    showMenuPanel(instructionsPanel);
+  });
+  backFromLevelsBtn.addEventListener('click', () => {
+    window.SoundFX.playClick();
+    showMenuPanel(mainMenuPanel);
+  });
+  backFromInstructionsBtn.addEventListener('click', () => {
+    window.SoundFX.playClick();
+    showMenuPanel(mainMenuPanel);
+  });
 
   document.querySelectorAll('.btn-level').forEach((btn) => {
     btn.addEventListener('click', () => {
       const idx = Number(btn.dataset.level) || 0;
       window.SoundFX.ensureContext();
+      window.SoundFX.playClick();
       startOverlay.classList.add('hidden');
       showMenuPanel(mainMenuPanel);
       startLevel(idx, false);
+      window.SoundFX.startMusic();
       running = true;
     });
   });
 
   nextLevelBtn.addEventListener('click', () => {
     window.SoundFX.ensureContext();
+    window.SoundFX.playClick();
     gameOverOverlay.classList.add('hidden');
     startLevel(currentLevel + 1, true);
+    window.SoundFX.startMusic();
     running = true;
   });
 
   restartBtn.addEventListener('click', () => {
     window.SoundFX.ensureContext();
+    window.SoundFX.playClick();
     gameOverOverlay.classList.add('hidden');
     startLevel(0, false);
+    window.SoundFX.startMusic();
     running = true;
   });
 

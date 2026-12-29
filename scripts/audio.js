@@ -6,6 +6,9 @@ window.SoundFX = (() => {
   let sirenOsc = null;
   let sirenGain = null;
   let sirenTimer = null;
+  let musicTimer = null;
+  let engineOsc = null;
+  let engineGain = null;
 
   function ensureContext() {
     if (!ctx) {
@@ -23,6 +26,8 @@ window.SoundFX = (() => {
     muted = nextMuted;
     if (muted) {
       stopSiren();
+      stopMusic();
+      stopEngine();
     }
   }
 
@@ -122,6 +127,83 @@ window.SoundFX = (() => {
     osc.stop(ctx.currentTime + 0.25);
   }
 
+  function playClick() {
+    if (muted) return;
+    ensureContext();
+    if (!ctx) return;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, ctx.currentTime);
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.05);
+  }
+
+  function startMusic() {
+    if (muted || musicTimer) return;
+    ensureContext();
+    if (!ctx) return;
+
+    const bassNotes = [110, 110, 130.81, 146.83];
+    let step = 0;
+    musicTimer = window.setInterval(() => {
+      if (muted || !ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = bassNotes[step % bassNotes.length];
+      step += 1;
+      gain.gain.setValueAtTime(0.025, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.22);
+    }, 320);
+  }
+
+  function stopMusic() {
+    if (musicTimer) {
+      clearInterval(musicTimer);
+      musicTimer = null;
+    }
+  }
+
+  function updateEngine(speedRatio) {
+    if (muted || !ctx) return;
+    if (!engineOsc) {
+      engineOsc = ctx.createOscillator();
+      engineGain = ctx.createGain();
+      engineOsc.type = 'sawtooth';
+      engineGain.gain.value = 0.015;
+      engineOsc.connect(engineGain);
+      engineGain.connect(ctx.destination);
+      engineOsc.start();
+    }
+    const clamped = Math.min(1, Math.max(0, speedRatio));
+    engineOsc.frequency.setTargetAtTime(55 + clamped * 65, ctx.currentTime, 0.08);
+    engineGain.gain.setTargetAtTime(0.012 + clamped * 0.02, ctx.currentTime, 0.08);
+  }
+
+  function stopEngine() {
+    if (engineOsc) {
+      try {
+        engineOsc.stop();
+        engineOsc.disconnect();
+      } catch (_) {}
+      engineOsc = null;
+    }
+    if (engineGain) {
+      engineGain.disconnect();
+      engineGain = null;
+    }
+  }
+
   return {
     ensureContext,
     setMuted,
@@ -131,5 +213,10 @@ window.SoundFX = (() => {
     playPickup,
     playDeliver,
     playCrash,
+    playClick,
+    startMusic,
+    stopMusic,
+    updateEngine,
+    stopEngine,
   };
 })();
