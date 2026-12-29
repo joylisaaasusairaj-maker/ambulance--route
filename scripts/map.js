@@ -1,4 +1,4 @@
-// City grid map, roads, buildings, hospital, and patient spawn points
+// City grid map: multi-lane roads, sidewalks, crosswalks, buildings, hospital, and patient zones
 window.CityMap = (() => {
   const WIDTH = 960;
   const HEIGHT = 600;
@@ -6,17 +6,17 @@ window.CityMap = (() => {
   // Road centerlines (3 horizontal, 4 vertical)
   const H_ROADS = [110, 300, 490];
   const V_ROADS = [130, 360, 600, 830];
-  const ROAD_WIDTH = 76;
+  const ROAD_WIDTH = 80;
 
   const HOSPITAL = { x: 830, y: 110, radius: 40 };
 
   const BUILDINGS = [
-    { x: 185, y: 165, w: 120, h: 80, color: '#334155' },
-    { x: 415, y: 165, w: 130, h: 80, color: '#475569' },
-    { x: 655, y: 165, w: 120, h: 80, color: '#334155' },
-    { x: 185, y: 355, w: 120, h: 80, color: '#1e3a5f' },
-    { x: 415, y: 355, w: 130, h: 80, color: '#334155' },
-    { x: 655, y: 355, w: 120, h: 80, color: '#475569' },
+    { x: 185, y: 165, w: 120, h: 80, color: '#334155', roof: '#475569' },
+    { x: 415, y: 165, w: 130, h: 80, color: '#1e3a5f', roof: '#2b4c7e' },
+    { x: 655, y: 165, w: 120, h: 80, color: '#334155', roof: '#475569' },
+    { x: 185, y: 355, w: 120, h: 80, color: '#3b2f4a', roof: '#524266' },
+    { x: 415, y: 355, w: 130, h: 80, color: '#334155', roof: '#475569' },
+    { x: 655, y: 355, w: 120, h: 80, color: '#1e3a5f', roof: '#2b4c7e' },
   ];
 
   const PICKUP_ZONES = [
@@ -51,12 +51,40 @@ window.CityMap = (() => {
     return candidates[Math.floor(Math.random() * candidates.length)] || PICKUP_ZONES[0];
   }
 
-  function draw(ctx, hospitalSprite, patientSprite, patient, hasPatient, pulseTime) {
-    // Grass / city base
-    ctx.fillStyle = '#14261c';
+  function drawCrosswalks(ctx) {
+    ctx.fillStyle = 'rgba(248, 250, 252, 0.35)';
+    const half = ROAD_WIDTH / 2;
+    for (const rx of V_ROADS) {
+      for (const ry of H_ROADS) {
+        // Horizontal crosswalk stripes
+        for (let i = -24; i <= 24; i += 12) {
+          ctx.fillRect(rx + i - 3, ry - half - 8, 6, 6);
+          ctx.fillRect(rx + i - 3, ry + half + 2, 6, 6);
+        }
+        // Vertical crosswalk stripes
+        for (let i = -24; i <= 24; i += 12) {
+          ctx.fillRect(rx - half - 8, ry + i - 3, 6, 6);
+          ctx.fillRect(rx + half + 2, ry + i - 3, 6, 6);
+        }
+      }
+    }
+  }
+
+  function draw(ctx, hospitalSprite, patientSprite, patient, hasPatient, pulseTime, isNight) {
+    // City grass / park base
+    ctx.fillStyle = isNight ? '#0a1612' : '#14261c';
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-    // Roads
+    // Sidewalks / curbs around roads
+    ctx.fillStyle = isNight ? '#1e293b' : '#334155';
+    for (const ry of H_ROADS) {
+      ctx.fillRect(0, ry - ROAD_WIDTH / 2 - 6, WIDTH, ROAD_WIDTH + 12);
+    }
+    for (const rx of V_ROADS) {
+      ctx.fillRect(rx - ROAD_WIDTH / 2 - 6, 0, ROAD_WIDTH + 12, HEIGHT);
+    }
+
+    // Asphalt roads
     ctx.fillStyle = '#1f2937';
     for (const ry of H_ROADS) {
       ctx.fillRect(0, ry - ROAD_WIDTH / 2, WIDTH, ROAD_WIDTH);
@@ -65,7 +93,10 @@ window.CityMap = (() => {
       ctx.fillRect(rx - ROAD_WIDTH / 2, 0, ROAD_WIDTH, HEIGHT);
     }
 
-    // Dashed lane dividers
+    // Crosswalks at intersections
+    drawCrosswalks(ctx);
+
+    // Dashed yellow centerlines
     ctx.strokeStyle = '#fbbf24';
     ctx.lineWidth = 2;
     ctx.setLineDash([16, 16]);
@@ -83,12 +114,14 @@ window.CityMap = (() => {
     }
     ctx.setLineDash([]);
 
-    // City blocks / buildings
+    // City blocks / buildings with rooftops
     for (const b of BUILDINGS) {
-      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.fillRect(b.x + 6, b.y + 6, b.w, b.h);
       ctx.fillStyle = b.color;
       ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.fillStyle = b.roof;
+      ctx.fillRect(b.x + 10, b.y + 10, b.w - 20, b.h - 20);
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 2;
       ctx.strokeRect(b.x, b.y, b.w, b.h);
@@ -99,7 +132,7 @@ window.CityMap = (() => {
     if (hasPatient) {
       ctx.beginPath();
       ctx.arc(HOSPITAL.x, HOSPITAL.y, 44 + pulse * 8, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(34, 197, 94, ${0.4 + pulse * 0.5})`;
+      ctx.strokeStyle = `rgba(34, 197, 94, ${0.45 + pulse * 0.5})`;
       ctx.lineWidth = 4;
       ctx.stroke();
     }

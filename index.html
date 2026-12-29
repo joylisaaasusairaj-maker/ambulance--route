@@ -15,12 +15,16 @@
       </div>
       <div class="hud-stats">
         <div class="stat">
+          <span class="stat-label">Level</span>
+          <span id="levelValue" class="stat-value">1/4</span>
+        </div>
+        <div class="stat">
           <span class="stat-label">Score</span>
           <span id="scoreValue" class="stat-value">0</span>
         </div>
         <div class="stat">
           <span class="stat-label">Saved</span>
-          <span id="savedValue" class="stat-value">0</span>
+          <span id="savedValue" class="stat-value">0/2</span>
         </div>
         <div class="stat">
           <span class="stat-label">Time</span>
@@ -65,6 +69,7 @@
         <div class="modal">
           <h2 id="gameOverTitle">Shift Complete</h2>
           <p id="gameOverSummary">You saved 0 patients and scored 0 points.</p>
+          <button id="nextLevelBtn" class="btn btn-primary hidden" type="button">Next Level</button>
           <button id="restartBtn" class="btn btn-primary" type="button">Play Again</button>
         </div>
       </div>

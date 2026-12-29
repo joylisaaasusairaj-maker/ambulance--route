@@ -2,6 +2,7 @@
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
 
+  const levelEl = document.getElementById('levelValue');
   const scoreEl = document.getElementById('scoreValue');
   const savedEl = document.getElementById('savedValue');
   const timerEl = document.getElementById('timerValue');
@@ -11,11 +12,19 @@
   const sirenBtn = document.getElementById('sirenBtn');
   const muteBtn = document.getElementById('muteBtn');
   const startBtn = document.getElementById('startBtn');
+  const nextLevelBtn = document.getElementById('nextLevelBtn');
   const restartBtn = document.getElementById('restartBtn');
   const startOverlay = document.getElementById('startOverlay');
   const gameOverOverlay = document.getElementById('gameOverOverlay');
   const gameOverTitle = document.getElementById('gameOverTitle');
   const gameOverSummary = document.getElementById('gameOverSummary');
+
+  const LEVELS = [
+    { name: 'Downtown Dispatch', target: 2, time: 75, trafficSpeed: 1.0, extraCars: 0, night: false },
+    { name: 'Rush Hour', target: 3, time: 80, trafficSpeed: 1.25, extraCars: 2, night: false },
+    { name: 'Night Shift', target: 4, time: 85, trafficSpeed: 1.35, extraCars: 3, night: true },
+    { name: 'Code Red', target: 5, time: 90, trafficSpeed: 1.55, extraCars: 3, night: false },
+  ];
 
   // Load sprites from assets/sprites/
   function loadSprite(src) {
@@ -38,9 +47,10 @@
   let lastTime = 0;
   let elapsed = 0;
 
+  let currentLevel = 0;
   let score = 0;
   let saved = 0;
-  let timeLeft = 90;
+  let timeLeft = LEVELS[0].time;
   let hull = 100;
   let sirenOn = false;
   let hasPatient = false;
@@ -52,16 +62,21 @@
     y: 490,
     angle: 0,
     speed: 0,
-    maxSpeed: 245,
-    accel: 420,
+    maxSpeed: 250,
+    accel: 430,
     friction: 260,
-    turnSpeed: 3.4,
+    turnSpeed: 3.5,
   };
 
-  function resetGame() {
-    score = 0;
+  function startLevel(levelIndex, keepScore = false) {
+    currentLevel = levelIndex;
+    const cfg = LEVELS[currentLevel];
+
+    if (!keepScore) {
+      score = 0;
+    }
     saved = 0;
-    timeLeft = 90;
+    timeLeft = cfg.time;
     hull = 100;
     hasPatient = false;
     hitCooldown = 0;
@@ -76,14 +91,16 @@
     ambulance.speed = 0;
 
     patient = window.CityMap.randomPickupZone(ambulance.x, ambulance.y);
-    window.TrafficManager.spawnInitial();
+    window.TrafficManager.spawnInitial(cfg.trafficSpeed, cfg.extraCars);
     updateHUD();
-    bannerEl.textContent = 'Objective: Pick up the patient!';
+    bannerEl.textContent = `Level ${currentLevel + 1}: ${cfg.name} — Pick up the patient!`;
   }
 
   function updateHUD() {
+    const cfg = LEVELS[currentLevel];
+    levelEl.textContent = `${currentLevel + 1}/${LEVELS.length}`;
     scoreEl.textContent = String(score);
-    savedEl.textContent = String(saved);
+    savedEl.textContent = `${saved}/${cfg.target}`;
     timerEl.textContent = `${Math.max(0, Math.ceil(timeLeft))}s`;
     hullEl.textContent = `${Math.max(0, Math.round(hull))}%`;
   }
@@ -114,14 +131,29 @@
   function endGame(reason) {
     running = false;
     window.SoundFX.stopSiren();
-    gameOverTitle.textContent = reason === 'hull' ? 'Ambulance Disabled' : 'Shift Complete';
-    gameOverSummary.textContent = `You saved ${saved} patient${saved === 1 ? '' : 's'} and scored ${score} points.`;
+    nextLevelBtn.classList.add('hidden');
+
+    if (reason === 'level_complete') {
+      const isFinal = currentLevel >= LEVELS.length - 1;
+      if (isFinal) {
+        gameOverTitle.textContent = 'All 4 Levels Complete!';
+        gameOverSummary.textContent = `Outstanding dispatch! Final Score: ${score} points.`;
+      } else {
+        gameOverTitle.textContent = `Level ${currentLevel + 1} Complete!`;
+        gameOverSummary.textContent = `Next: ${LEVELS[currentLevel + 1].name}. Current Score: ${score}`;
+        nextLevelBtn.classList.remove('hidden');
+      }
+    } else {
+      gameOverTitle.textContent = reason === 'hull' ? 'Ambulance Disabled' : 'Time Expired';
+      gameOverSummary.textContent = `Reached Level ${currentLevel + 1} (${LEVELS[currentLevel].name}) with ${score} points.`;
+    }
     gameOverOverlay.classList.remove('hidden');
   }
 
   function update(dt) {
     if (!running || paused) return;
 
+    const cfg = LEVELS[currentLevel];
     elapsed += dt;
     timeLeft -= dt;
     if (timeLeft <= 0) {
@@ -163,11 +195,9 @@
       if (right) ambulance.angle += ambulance.turnSpeed * dir * dt;
     }
 
-    // Angle 0 points UP (-y)
     ambulance.x += Math.sin(ambulance.angle) * ambulance.speed * dt;
     ambulance.y -= Math.cos(ambulance.angle) * ambulance.speed * dt;
 
-    // Keep inside canvas
     ambulance.x = Math.max(24, Math.min(window.CityMap.WIDTH - 24, ambulance.x));
     ambulance.y = Math.max(24, Math.min(window.CityMap.HEIGHT - 24, ambulance.y));
 
@@ -209,12 +239,19 @@
       if (dist < 46) {
         hasPatient = false;
         saved += 1;
-        score += 150;
-        timeLeft = Math.min(120, timeLeft + 15);
+        score += 150 + Math.round(timeLeft * 2);
+        timeLeft = Math.min(120, timeLeft + 12);
         hull = Math.min(100, hull + 10);
-        patient = window.CityMap.randomPickupZone(ambulance.x, ambulance.y);
         window.SoundFX.playDeliver();
-        bannerEl.textContent = 'Patient delivered! +15s! Next pickup!';
+
+        if (saved >= cfg.target) {
+          updateHUD();
+          endGame('level_complete');
+          return;
+        }
+
+        patient = window.CityMap.randomPickupZone(ambulance.x, ambulance.y);
+        bannerEl.textContent = `Delivered (${saved}/${cfg.target})! +12s! Next pickup!`;
       }
     }
 
@@ -245,13 +282,15 @@
   }
 
   function render() {
+    const isNight = LEVELS[currentLevel].night;
     window.CityMap.draw(
       ctx,
       sprites.hospital,
       sprites.patient,
       patient,
       hasPatient,
-      elapsed
+      elapsed,
+      isNight
     );
 
     window.TrafficManager.draw(ctx, sprites.sedan, sprites.taxi);
@@ -260,6 +299,22 @@
     ctx.save();
     ctx.translate(ambulance.x, ambulance.y);
     ctx.rotate(ambulance.angle);
+
+    // Headlight cone during Night Shift
+    if (isNight) {
+      const grad = ctx.createLinearGradient(0, -25, 0, -180);
+      grad.addColorStop(0, 'rgba(254, 240, 138, 0.35)');
+      grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(-12, -25);
+      ctx.lineTo(-55, -180);
+      ctx.lineTo(55, -180);
+      ctx.lineTo(12, -25);
+      ctx.closePath();
+      ctx.fill();
+    }
+
     if (hitCooldown > 0 && Math.floor(elapsed * 16) % 2 === 0) {
       ctx.globalAlpha = 0.55;
     }
@@ -270,7 +325,6 @@
       ctx.fillRect(-16, -28, 32, 56);
     }
 
-    // Flashing siren glow
     if (sirenOn) {
       const flash = Math.floor(elapsed * 10) % 2 === 0;
       ctx.fillStyle = flash ? 'rgba(59, 130, 246, 0.55)' : 'rgba(239, 68, 68, 0.55)';
@@ -309,7 +363,7 @@
         ? 'PAUSED — Press P to resume'
         : hasPatient
           ? 'Patient aboard! Rush to the Hospital!'
-          : 'Objective: Pick up the patient!';
+          : `Level ${currentLevel + 1}: ${LEVELS[currentLevel].name} — Pick up the patient!`;
     }
   });
 
@@ -323,18 +377,25 @@
   startBtn.addEventListener('click', () => {
     window.SoundFX.ensureContext();
     startOverlay.classList.add('hidden');
-    resetGame();
+    startLevel(0, false);
+    running = true;
+  });
+
+  nextLevelBtn.addEventListener('click', () => {
+    window.SoundFX.ensureContext();
+    gameOverOverlay.classList.add('hidden');
+    startLevel(currentLevel + 1, true);
     running = true;
   });
 
   restartBtn.addEventListener('click', () => {
     window.SoundFX.ensureContext();
     gameOverOverlay.classList.add('hidden');
-    resetGame();
+    startLevel(0, false);
     running = true;
   });
 
   // Initial render
-  resetGame();
+  startLevel(0, false);
   requestAnimationFrame(loop);
 })();

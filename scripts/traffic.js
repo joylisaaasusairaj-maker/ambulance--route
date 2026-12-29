@@ -2,7 +2,7 @@
 window.TrafficManager = (() => {
   const cars = [];
 
-  function spawnInitial() {
+  function spawnInitial(speedMultiplier = 1, extraCars = 0) {
     cars.length = 0;
     const hRoads = window.CityMap.H_ROADS;
     const vRoads = window.CityMap.V_ROADS;
@@ -10,28 +10,31 @@ window.TrafficManager = (() => {
     // Horizontal traffic
     hRoads.forEach((ry, idx) => {
       const dir = idx % 2 === 0 ? 1 : -1;
-      const laneOffset = dir * 18;
-      cars.push({
-        x: (idx * 280 + 120) % window.CityMap.WIDTH,
-        y: ry + laneOffset,
-        vx: dir * (95 + idx * 15),
-        vy: 0,
-        angle: dir === 1 ? Math.PI / 2 : -Math.PI / 2,
-        type: idx % 2 === 0 ? 'sedan' : 'taxi',
-        w: 28,
-        h: 48,
-      });
+      const laneOffset = dir * 19;
+      const count = 1 + (extraCars > idx ? 1 : 0);
+      for (let c = 0; c < count; c++) {
+        cars.push({
+          x: (idx * 280 + c * 420 + 120) % window.CityMap.WIDTH,
+          y: ry + laneOffset,
+          vx: dir * (95 + idx * 15) * speedMultiplier,
+          vy: 0,
+          angle: dir === 1 ? Math.PI / 2 : -Math.PI / 2,
+          type: (idx + c) % 2 === 0 ? 'sedan' : 'taxi',
+          w: 28,
+          h: 48,
+        });
+      }
     });
 
     // Vertical traffic
     vRoads.forEach((rx, idx) => {
       const dir = idx % 2 === 0 ? 1 : -1;
-      const laneOffset = -dir * 18;
+      const laneOffset = -dir * 19;
       cars.push({
         x: rx + laneOffset,
         y: (idx * 170 + 80) % window.CityMap.HEIGHT,
         vx: 0,
-        vy: dir * (90 + (idx % 2) * 20),
+        vy: dir * (90 + (idx % 2) * 20) * speedMultiplier,
         angle: dir === 1 ? Math.PI : 0,
         type: idx % 2 === 0 ? 'taxi' : 'sedan',
         w: 28,
