@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2D Ambulance Route — Emergency Dispatch</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud">
+      <div class="hud-brand">
+        <span class="badge-live">EMS</span>
+        <h1>Ambulance Route</h1>
+      </div>
+      <div class="hud-stats">
+        <div class="stat">
+          <span class="stat-label">Score</span>
+          <span id="scoreValue" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Saved</span>
+          <span id="savedValue" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Time</span>
+          <span id="timerValue" class="stat-value">90s</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Hull</span>
+          <span id="hullValue" class="stat-value">100%</span>
+        </div>
+        <button id="sirenBtn" class="btn btn-siren" type="button" title="Toggle Siren (Space)">
+          Siren: OFF
+        </button>
+        <button id="muteBtn" class="btn btn-secondary" type="button" title="Mute Audio (M)">
+          Audio: ON
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="gameCanvas" width="960" height="600"></canvas>
+
+      <div id="statusBanner" class="status-banner">
+        Objective: Pick up the patient!
+      </div>
+
+      <div id="startOverlay" class="overlay">
+        <div class="modal">
+          <h2>2D Ambulance Route</h2>
+          <p>
+            Navigate city streets, pick up patients in distress, and rush them to the hospital before time runs out.
+          </p>
+          <ul class="controls-list">
+            <li><strong>Drive:</strong> W A S D or Arrow Keys</li>
+            <li><strong>Siren:</strong> Spacebar (clears nearby traffic)</li>
+            <li><strong>Pause / Mute:</strong> P / M</li>
+          </ul>
+          <button id="startBtn" class="btn btn-primary" type="button">Start Shift</button>
+        </div>
+      </div>
+
+      <div id="gameOverOverlay" class="overlay hidden">
+        <div class="modal">
+          <h2 id="gameOverTitle">Shift Complete</h2>
+          <p id="gameOverSummary">You saved 0 patients and scored 0 points.</p>
+          <button id="restartBtn" class="btn btn-primary" type="button">Play Again</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts loaded in dependency order for local file:// and HTTP server compatibility -->
+  <script src="scripts/audio.js" defer></script>
+  <script src="scripts/map.js" defer></script>
+  <script src="scripts/traffic.js" defer></script>
+  <script src="game.js" defer></script>
+</body>
+</html>

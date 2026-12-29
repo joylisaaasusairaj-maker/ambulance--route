@@ -1,0 +1,6 @@
+{
+  "siren": { "type": "oscillator", "freqLow": 640, "freqHigh": 920, "rateHz": 2.2 },
+  "pickup": { "type": "chime", "notes": [523.25, 659.25, 783.99] },
+  "deliver": { "type": "fanfare", "notes": [523.25, 659.25, 783.99, 1046.5] },
+  "crash": { "type": "noise", "duration": 0.28 }
+}
