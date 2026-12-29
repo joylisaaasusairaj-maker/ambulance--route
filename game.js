@@ -30,7 +30,7 @@
   const gameOverSummary = document.getElementById('gameOverSummary');
 
   const LEVELS = [
-    { name: 'Downtown Dispatch', target: 2, time: 75, trafficSpeed: 1.0, extraCars: 0, night: false },
+    { name: 'Training Mission', target: 1, time: 120, trafficSpeed: 0.55, extraCars: 0, night: false },
     { name: 'Rush Hour', target: 3, time: 80, trafficSpeed: 1.25, extraCars: 2, night: false },
     { name: 'Night Shift', target: 4, time: 85, trafficSpeed: 1.35, extraCars: 3, night: true },
     { name: 'Code Red', target: 5, time: 90, trafficSpeed: 1.55, extraCars: 3, night: false },
@@ -107,7 +107,10 @@
     patient = window.CityMap.randomPickupZone(ambulance.x, ambulance.y);
     window.TrafficManager.spawnInitial(cfg.trafficSpeed, cfg.extraCars);
     updateHUD();
-    bannerEl.textContent = `Level ${currentLevel + 1}: ${cfg.name} — Pick up the patient!`;
+    bannerEl.textContent =
+      currentLevel === 0
+        ? 'Training: Use Arrow Keys or WASD to reach the red emergency marker!'
+        : `Level ${currentLevel + 1}: ${cfg.name} — Pick up the patient!`;
   }
 
   function updateHUD() {
@@ -266,7 +269,10 @@
         patient = null;
         score += 50;
         window.SoundFX.playPickup();
-        bannerEl.textContent = 'Patient aboard! Rush to the Hospital!';
+        bannerEl.textContent =
+          currentLevel === 0
+            ? 'Great! Follow the green arrow to the Hospital (Space for Siren)!'
+            : 'Patient aboard! Rush to the Hospital!';
       }
     }
 
